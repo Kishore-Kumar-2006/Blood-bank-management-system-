@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blood Bank Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: #f4f6f9;
+    }
+    header {
+      background: #b30000;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      background: #333;
+    }
+    nav a {
+      color: white;
+      padding: 14px 20px;
+      text-decoration: none;
+    }
+    nav a:hover { background: #575757; }
+    .container { width: 80%; margin: auto; padding: 20px; }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 15px 0;
+      box-shadow: 0px 4px 6px rgba(0,0,0,0.1);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    table, th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th { background: #b30000; color: white; }
+    input, select {
+      padding: 8px;
+      margin: 5px 0;
+      width: 95%;
+    }
+    button {
+      background: #b30000;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover { background: #800000; }
+    .search-box {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🩸 Blood Bank Management System 🩸</h1>
+  </header>
+
+  <nav>
+    <a href="#">Home</a>
+    <a href="#donors">Donors</a>
+    <a href="#requests">Requests</a>
+    <a href="#about">About</a>
+  </nav>
+
+  <div class="container">
+    <!-- Donor Registration -->
+    <div class="card" id="donors">
+      <h2>Register as Donor</h2>
+      <form id="donorForm">
+        <input type="text" id="donorName" placeholder="Donor Name" required><br>
+        <select id="donorBlood" required>
+          <option value="">Select Blood Group</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>O+</option><option>O-</option>
+          <option>AB+</option><option>AB-</option>
+        </select><br>
+        <input type="text" id="donorContact" placeholder="Contact Number" required><br>
+        <button type="submit">Register Donor</button>
+      </form>
+    </div>
+
+    <!-- Blood Request -->
+    <div class="card" id="requests">
+      <h2>Request Blood</h2>
+      <form id="requestForm">
+        <input type="text" id="patientName" placeholder="Patient Name" required><br>
+        <select id="patientBlood" required>
+          <option value="">Select Blood Group</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>O+</option><option>O-</option>
+          <option>AB+</option><option>AB-</option>
+        </select><br>
+        <input type="text" id="patientContact" placeholder="Contact Number" required><br>
+        <button type="submit">Submit Request</button>
+      </form>
+    </div>
+
+    <!-- Donors List -->
+    <div class="card">
+      <h2>Available Donors</h2>
+      <div class="search-box">
+        <label>🔍 Search by Blood Group:</label>
+        <select id="searchBloodGroup">
+          <option value="">All</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>O+</option><option>O-</option>
+          <option>AB+</option><option>AB-</option>
+        </select>
+        <button onclick="searchDonors()">Search</button>
+      </div>
+      <table id="donorTable">
+        <tr><th>Name</th><th>Blood Group</th><th>Contact</th></tr>
+      </table>
+    </div>
+
+    <!-- Requests List -->
+    <div class="card">
+      <h2>Blood Requests</h2>
+      <table id="requestTable">
+        <tr><th>Patient Name</th><th>Blood Group</th><th>Contact</th></tr>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const donorForm = document.getElementById("donorForm");
+    const requestForm = document.getElementById("requestForm");
+    const donorTable = document.getElementById("donorTable");
+    const requestTable = document.getElementById("requestTable");
+
+    let donors = [];
+
+    donorForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      let name = document.getElementById("donorName").value;
+      let blood = document.getElementById("donorBlood").value;
+      let contact = document.getElementById("donorContact").value;
+
+      let donor = {name, blood, contact};
+      donors.push(donor);
+      displayDonors(donors);
+
+      donorForm.reset();
+      alert("Donor Registered Successfully!");
+    });
+
+    requestForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      let name = document.getElementById("patientName").value;
+      let blood = document.getElementById("patientBlood").value;
+      let contact = document.getElementById("patientContact").value;
+
+      let row = requestTable.insertRow();
+      row.insertCell(0).innerText = name;
+      row.insertCell(1).innerText = blood;
+      row.insertCell(2).innerText = contact;
+
+      requestForm.reset();
+      alert("Blood Request Submitted!");
+    });
+
+    function displayDonors(list){
+      donorTable.innerHTML = "<tr><th>Name</th><th>Blood Group</th><th>Contact</th></tr>";
+      list.forEach(donor => {
+        let row = donorTable.insertRow();
+        row.insertCell(0).innerText = donor.name;
+        row.insertCell(1).innerText = donor.blood;
+        row.insertCell(2).innerText = donor.contact;
+      });
+    }
+
+    function searchDonors(){
+      let group = document.getElementById("searchBloodGroup").value;
+      if(group === ""){
+        displayDonors(donors);
+      } else {
+        let filtered = donors.filter(d => d.blood === group);
+        displayDonors(filtered);
+      }
+    }
+  </script>
+</body>
+</html>
